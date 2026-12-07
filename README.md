@@ -29,6 +29,9 @@
 <tr>
 <td nowrap>PCDN<br>拆机板</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3759">YZD-S18</a></td><td nowrap>S905X3</td><td nowrap>4+8</td><td nowrap><code>s905x3-yzd-s18</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/tag/Armbian_trixie_arm64_server_2026.11">Releases</a><br>（trixie）</td><td>千兆网口、板载 SATA（JMS578）、0xdd22 红外遥控</td>
 </tr>
+<tr>
+<td nowrap>通用</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3819">X98mini</a></td><td nowrap>S905W2</td><td nowrap>4+32</td><td nowrap><code>s905w2-x98mini</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/tag/Armbian_trixie_arm64_server_2026.12">Releases</a><br>（trixie）</td><td>HDMI 显示与声音、AV 口声音、百兆网口、W1 WiFi 与蓝牙、红外遥控可用；暂不支持 CVBS 视频输出；HDMI 读不到 EDID，已在启动参数固定 1080p</td>
+</tr>
 </tbody>
 </table>
 
