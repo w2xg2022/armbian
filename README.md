@@ -21,19 +21,19 @@
 </thead>
 <tbody>
 <tr>
-<td nowrap>浪潮</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3503">MD1000</a></td><td nowrap>RK3566</td><td nowrap>2+32</td><td nowrap><code>md1000</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/tag/Armbian_trixie_arm64_server_2026.07">Releases</a><br>（trixie）</td><td nowrap>普通版 + kexec 版</td>
+<td nowrap>浪潮</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3503">MD1000</a></td><td nowrap>RK3566</td><td nowrap>2+32</td><td nowrap><code>md1000</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td nowrap>普通版 + kexec 版</td>
 </tr>
 <tr>
-<td nowrap>创维</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3768">E900V22C</a></td><td nowrap>S905L3A</td><td nowrap>2+8</td><td nowrap><code>s905l3a</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/tag/Armbian_trixie_arm64_server_2026.11">Releases</a><br>（trixie）</td><td>UWE5621 WiFi 与蓝牙可正常使用；同硬件的 B863AV3.1-M2、UNT413A 等机型也适用</td>
+<td nowrap>创维</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3768">E900V22C</a></td><td nowrap>S905L3A</td><td nowrap>2+8</td><td nowrap><code>s905l3a</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td>UWE5621 WiFi 与蓝牙可正常使用；同硬件的 B863AV3.1-M2、UNT413A 等机型也适用</td>
 </tr>
 <tr>
-<td nowrap>PCDN<br>拆机板</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3759">YZD-S18</a></td><td nowrap>S905X3</td><td nowrap>4+8</td><td nowrap><code>s905x3-yzd-s18</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/tag/Armbian_trixie_arm64_server_2026.11">Releases</a><br>（trixie）</td><td>千兆网口、板载 SATA（JMS578）、0xdd22 红外遥控</td>
+<td nowrap>PCDN<br>拆机板</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3759">YZD-S18</a></td><td nowrap>S905X3</td><td nowrap>4+8</td><td nowrap><code>s905x3-yzd-s18</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td>千兆网口、板载 SATA（JMS578）、0xdd22 红外遥控</td>
 </tr>
 <tr>
-<td nowrap>Amedia</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3819">X98mini</a></td><td nowrap>S905W2</td><td nowrap>4+32</td><td nowrap><code>s905w2-x98mini</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/tag/Armbian_trixie_arm64_server_2026.12">Releases</a><br>（trixie）</td><td>HDMI 显示与声音、AV 口声音、百兆网口、W1 WiFi 与蓝牙、红外遥控可用；暂不支持 CVBS 视频输出；HDMI 读不到 EDID，已在启动参数固定 1080p</td>
+<td nowrap>Amedia</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3819">X98mini</a></td><td nowrap>S905W2</td><td nowrap>4+32</td><td nowrap><code>s905w2-x98mini</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td>HDMI 显示与声音、AV 口声音、百兆网口、W1 WiFi 与蓝牙、红外遥控可用；暂不支持 CVBS 视频输出；HDMI 读不到 EDID，已在启动参数固定 1080p</td>
 </tr>
 <tr>
-<td nowrap>天邑</td><td nowrap>TY1612</td><td nowrap>S905L3B</td><td nowrap>2+8</td><td nowrap><code>s905l3b-ty1612</code></td><td nowrap>待补</td><td>HDMI 显示、AV 口声音、WiFi 与蓝牙、红外遥控、GPU 调频可用</td>
+<td nowrap>天邑</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3826">TY1612</a></td><td nowrap>S905L3B</td><td nowrap>2+8</td><td nowrap><code>s905l3b-ty1612</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td>HDMI 显示、AV 口声音、WiFi 与蓝牙、红外遥控、GPU 调频可用</td>
 </tr>
 </tbody>
 </table>
