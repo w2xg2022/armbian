@@ -236,6 +236,11 @@ jobs:
             kernel-${{ inputs.kernel_toolchain }}-${{ matrix.kernel_version }}-
 
       - name: Compile the kernel [ ${{ matrix.kernel_version }} ]
+        id: compile
+        # 不直接判死：ophub 的 action 会在打包完成、产物齐全之后，因收尾拼装
+        # output_tags 的 ls 匹配不到文件而整步返回 1，白白丢掉 90 分钟的产物。
+        # 真正的成败交给下面的 “Recover packaged status” 以产物是否存在来判。
+        continue-on-error: true
         uses: ophub/amlogic-s9xxx-armbian@main
         if: ${{ steps.disk.outputs.status == 'success' && !cancelled() }}
         with:
@@ -251,6 +256,24 @@ jobs:
           ccache_clear: ${{ inputs.ccache_clear }}
           docker_hostpath: /builder
           docker_image: ophub/armbian-${{ inputs.docker_image }}:arm64
+
+      # 兜底：action 判失败时先看产物到底有没有。有就补回 PACKAGED_* 继续上传，
+      # 没有才把整个 job 判失败，并把输出目录列出来方便定位。
+      - name: Recover packaged status
+        if: ${{ !cancelled() && steps.compile.outcome == 'failure' }}
+        run: |
+          out=/builder/compile-kernel/output
+          echo "===== ${out} ====="
+          ls -lh "${out}" || true
+          n=$(ls "${out}"/[0-9]*-*.tar.gz 2>/dev/null | wc -l)
+          echo "tarballs=${n}"
+          if [[ "${n}" -eq 0 ]]; then
+            echo "::error::kernel packages missing, real build failure"
+            exit 1
+          fi
+          echo "::warning::compile step failed after packaging, recovering PACKAGED_* env"
+          echo "PACKAGED_OUTPUTPATH=${out}" >> ${GITHUB_ENV}
+          echo "PACKAGED_STATUS=success" >> ${GITHUB_ENV}
 
       # 映像编译(rebuild)只认不带签名后缀的 <版本>.tar.gz(内含 <版本>/ 目录)，
       # 而内核编译产出的是 <版本>-ophub.tar.gz(内含 <版本>-ophub/)。这里自动补一份不带后缀的，
