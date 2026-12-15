@@ -265,7 +265,9 @@ jobs:
           out=/builder/compile-kernel/output
           echo "===== ${out} ====="
           ls -lh "${out}" || true
-          n=$(ls "${out}"/[0-9]*-*.tar.gz 2>/dev/null | wc -l)
+          # kernel_auto=false 时产物叫 <kernel_version>.tar.gz（如 6.18.y.tar.gz），
+          # 不再带 -ophub 后缀，所以这里不能只认 [0-9]*-*.tar.gz。
+          n=$(ls "${out}"/*.tar.gz 2>/dev/null | wc -l)
           echo "tarballs=${n}"
           if [[ "${n}" -eq 0 ]]; then
             echo "::error::kernel packages missing, real build failure"
