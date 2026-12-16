@@ -24,9 +24,11 @@ P3 的芯片是锁了的，卡上是 `eGON.BT0` 时 boot ROM 直接跳过，设�
 4. TOC0 引导文件，从本仓下载：
 
 ```powershell
-curl -L -o "$env:TEMP\u-boot-sunxi-with-spl_4G_TOC0.bin" `
+curl.exe -L -o "$env:TEMP\u-boot-sunxi-with-spl_4G_TOC0.bin" `
   https://raw.githubusercontent.com/w2xg2022/armbian/main/docs/toc0/u-boot-sunxi-with-spl_4G_TOC0.bin
 ```
+
+一定要写 `curl.exe`。Windows PowerShell 5.1 里 `curl` 是 `Invoke-WebRequest` 的别名，不认 `-L` / `-o`，会报「找不到与参数名称"L"匹配的参数」。写成 `curl.exe` 才是系统自带的那个真 curl。
 
 该文件 788,713 字节，SHA256 应为 `2340dae80c0ba7caf96d2edf548beca1e141e3d1e1d40fed54cc3b4d2416fcec`。
 
