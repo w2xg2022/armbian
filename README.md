@@ -35,6 +35,9 @@
 <tr>
 <td nowrap>天邑</td><td nowrap><a href="https://github.com/ophub/amlogic-s9xxx-armbian/issues/3826">TY1612</a></td><td nowrap>S905L3B</td><td nowrap>2+8</td><td nowrap><code>s905l3b-ty1612</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td>HDMI 显示、AV 口声音、WiFi 与蓝牙、红外遥控、GPU 调频可用</td>
 </tr>
+<tr>
+<td nowrap>PCDN<br>拆机板</td><td nowrap>P3</td><td nowrap>H618</td><td nowrap>4+128</td><td nowrap><code>painet-p3</code></td><td nowrap><a href="https://github.com/w2xg2022/armbian/releases/latest">Releases</a><br>（trixie）</td><td>GPU 调频 432/540/600/648 MHz、HDMI 显示与声音、千兆网口、eMMC 安装可用；<b>有锁 TOC0</b>，官方固件直接烧卡会停在 FEL，必须先补 TOC0 引导，且须按住 recovery（牙签键）上电才从 TF 卡启动 —— 做法见 <a href="./docs/painet-p3-toc0.md">P3 烧录说明</a></td>
+</tr>
 </tbody>
 </table>
 
@@ -48,6 +51,8 @@
 
 - 烧录到 U 盘 / TF 卡：直接用 [Rufus](https://rufus.ie/) 选择 `.img.gz` 写入，**不需要解压**。
 - 烧录到 eMMC（如用 RKDevTool）：需要**先解压**得到 `.img`，再用工具写入。
+
+> P3（H618）例外：该机 boot ROM 有锁，Rufus 烧完卡后还要补一段 TOC0 引导才能开机，步骤见 [P3 烧录说明](./docs/painet-p3-toc0.md)。
 
 ### 方法二：云编译（GitHub Actions）
 
