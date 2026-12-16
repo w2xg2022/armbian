@@ -64,7 +64,7 @@ curl.exe -L -O https://raw.githubusercontent.com/w2xg2022/armbian/main/docs/toc0
 
 ```powershell
 $img  = (Get-ChildItem .\*.img | Select-Object -First 1).FullName
-$toc0 = '.\u-boot-sunxi-with-spl_4G_TOC0.bin'
+$toc0 = Join-Path $PWD 'u-boot-sunxi-with-spl_4G_TOC0.bin'
 
 $fs = [IO.File]::Open($img, 'Open', 'ReadWrite', 'None')
 
@@ -81,6 +81,10 @@ $fs.Write($b, 0, $b.Length)
 $fs.Close()
 "patched: $img"
 ```
+
+> `$img` / `$toc0` 必须是**绝对路径**。`[IO.File]` 这类 .NET 方法是按进程的工作目录解析相对路径的，不认 PowerShell 的当前目录——写成 `'.\xxx.bin'` 会跑去 `C:\Users\<用户名>` 找，报「未能找到文件」。
+>
+> 更要紧的是：清引导区那一步是先执行的。如果读 TOC0 失败，`.img` 的引导头已经被清空，这张图就**废了**，得重新解压一份再来。
 
 因为改的是普通文件，**不需要管理员权限**，也不用补 512 对齐。
 
