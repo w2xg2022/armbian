@@ -20,14 +20,19 @@ function Pause-Exit([int]$code) {
     exit $code
 }
 
-function Get-Head8([string]$path) {
+function Get-GuideState([string]$path) {
+    # 全志引导头的 magic 不在同一位置：
+    #   未补：0x04 处是 "eGON.BT0"（0x00 处是 4 字节 ARM 跳转指令）
+    #   已补：0x00 处是 "TOC0.GLH"
     $fs = [IO.File]::Open($path, 'Open', 'Read', 'Read')
     try {
-        $b = New-Object byte[] 8
+        $b = New-Object byte[] 16
         $fs.Seek($GuideOff, 'Begin') | Out-Null
-        $fs.Read($b, 0, 8) | Out-Null
-        return [Text.Encoding]::ASCII.GetString($b)
+        $fs.Read($b, 0, 16) | Out-Null
     } finally { $fs.Close() }
+    if ([Text.Encoding]::ASCII.GetString($b, 0, 8) -ceq 'TOC0.GLH') { return 'toc0' }
+    if ([Text.Encoding]::ASCII.GetString($b, 4, 8) -ceq 'eGON.BT0') { return 'egon' }
+    return 'unknown'
 }
 
 Write-Host '=== P3 (H618) TOC0 补丁 ===' -ForegroundColor Cyan
@@ -62,18 +67,18 @@ Write-Host "[+] 固件: $img"
 Write-Host ("    大小: {0:N0} B" -f (Get-Item -LiteralPath $img).Length)
 
 # ---------- 2. 是否已经补过 ----------
-$head = Get-Head8 $img
-Write-Host "[i] 8 KiB 处读到的引导头: '$head'"
-
-if ($head -eq 'TOC0.GLH') {
+$state = Get-GuideState $img
+if ($state -eq 'toc0') {
+    Write-Host "[i] 8 KiB 处已是 TOC0.GLH"
     Write-Host '[=] 已经是 TOC0 版，无需处理。' -ForegroundColor Green
     Pause-Exit 0
 }
-if ($head -ne 'eGON.BT0') {
-    Write-Host "[!] 引导头既不是 eGON.BT0 也不是 TOC0.GLH（读到 '$head'）。" -ForegroundColor Red
-    Write-Host '    这多半不是 P3 固件，或文件已损坏/被清过头，先别动它。' -ForegroundColor Red
+if ($state -ne 'egon') {
+    Write-Host '[!] 8 KiB 处既不是 eGON.BT0 也不是 TOC0.GLH。' -ForegroundColor Red
+    Write-Host '    这多半不是 P3 固件，或者文件已损坏/被清过头，先别动它。' -ForegroundColor Red
     Pause-Exit 1
 }
+Write-Host '[i] 8 KiB 处是 eGON.BT0（未补），继续。'
 
 # ---------- 3. 准备 TOC0 ----------
 $toc0 = Join-Path $dir $Toc0Name
@@ -124,15 +129,15 @@ try {
 } finally { $fs.Close() }
 
 # ---------- 5. 验证 ----------
-$head2 = Get-Head8 $img
-if ($head2 -eq 'TOC0.GLH') {
+$state2 = Get-GuideState $img
+if ($state2 -eq 'toc0') {
     Write-Host ''
     Write-Host '[OK] 补丁完成：8 KiB 处已是 TOC0.GLH' -ForegroundColor Green
     Write-Host '     接下来用 Rufus 选这个 .img 写卡，插卡时按住 recovery 键（牙签孔）再上电。'
     Write-Host "     备份文件 $bak 确认能开机后可以删。"
     Pause-Exit 0
 } else {
-    Write-Host "[!] 验证失败，读到 '$head2'，正在回滚引导区 ..." -ForegroundColor Red
+    Write-Host "[!] 验证失败（读到 $state2），正在回滚引导区 ..." -ForegroundColor Red
     $fs = [IO.File]::Open($img, 'Open', 'ReadWrite', 'None')
     try {
         $fs.Seek($GuideOff, 'Begin') | Out-Null

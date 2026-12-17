@@ -30,6 +30,20 @@ powershell -ExecutionPolicy Bypass -File .\patch-p3-toc0.ps1
 
 P3 的芯片是锁了的，卡上是 `eGON.BT0` 时 boot ROM 直接跳过，设备停在 FEL 模式（USB 能识别，但屏幕无输出、不启动）。本仓 Releases 里的 P3 固件和上游其他机型一样，引导头是通用的 `eGON.BT0`，所以每张卡烧之前都要补一次。
 
+想自己确认手上的固件是哪种，看 8 KiB 处开头那十几个字节：
+
+```powershell
+$fs = [IO.File]::Open((Resolve-Path .\xxx.img).Path, 'Open', 'Read', 'Read')
+$b  = New-Object byte[] 16
+$fs.Seek(8192, 'Begin') | Out-Null
+$fs.Read($b, 0, 16) | Out-Null
+$fs.Close()
+[Text.Encoding]::ASCII.GetString($b) -replace '[^\x20-\x7e]', '.'
+```
+
+- 开头直接是 `TOC0.GLH` — 已经是锁机版，可以直接烧
+- 显示成 `...eGON.BT0...` — 需要补。`eGON.BT0` 不在最开头，前面还有 4 字节的 ARM 跳转指令（`16 00 00 ea`），所以别只拿前 8 个字节比对，那样会误判
+
 > 这个 TOC0 blob 对应 **4 GiB LPDDR3** 的 P3（DRAM 参数写在 U-Boot 里）。内存容量不同的板子不能直接用。
 
 ## 手动分步（不想用脚本的话）
@@ -44,13 +58,21 @@ Armbian_27.02.0_allwinner_painet-p3_trixie_6.18.68_server_2026.12.16.img.gz
 
 Windows 下用 **7-Zip** 解压：右键文件 →「7-Zip」→「提取到当前位置」，得到同名的 `.img`（约 3.7 GB）。
 
-没装 7-Zip 的话，Windows 11 自带的 `tar` 也能解，在 PowerShell 里跑：
+没装 7-Zip 的话，用 PowerShell 直接解（.NET 自带 gzip，不用装东西）：
 
 ```powershell
-tar -xzf .\Armbian_27.02.0_allwinner_painet-p3_trixie_6.18.68_server_2026.12.16.img.gz
+$src = '.\Armbian_27.02.0_allwinner_painet-p3_trixie_6.18.68_server_2026.12.16.img.gz'
+$dst = $src -replace '\.gz$', ''
+$in  = [IO.File]::OpenRead($src)
+$gz  = New-Object IO.Compression.GZipStream($in, [IO.Compression.CompressionMode]::Decompress)
+$out = [IO.File]::Create($dst)
+$gz.CopyTo($out)
+$out.Close(); $gz.Close(); $in.Close()
 ```
 
-## 第二步：打开 PowerShell，切到 .img 所在文件夹
+> 别用 `tar -xzf`，它只认 tar 包，纯 gzip 的 `.img.gz` 会报 `Unrecognized archive format`。
+
+### 第二步：打开 PowerShell，切到 .img 所在文件夹
 
 例如固件落在 `D:\Temp`，就先 `cd` 进去，再确认 .img 在里面：
 
@@ -63,7 +85,7 @@ dir *.img
 
 （更省事的办法：在资源管理器里打开 `D:\Temp`，按住 Shift 右键空白处 →「在此处打开 PowerShell 窗口」。）
 
-## 第三步：把 TOC0 文件下到同一个文件夹
+### 第三步：把 TOC0 文件下到同一个文件夹
 
 还用这个 PowerShell 窗口（当前目录就是 .img 所在处），执行：
 
@@ -79,7 +101,9 @@ curl.exe -L -O https://raw.githubusercontent.com/w2xg2022/armbian/main/docs/toc0
 
 > 一定要写 `curl.exe`。Windows PowerShell 5.1 里 `curl` 是 `Invoke-WebRequest` 的别名，不认 `-L` / `-O`，会报「找不到与参数名称"L"匹配的参数」。写成 `curl.exe` 才是系统自带那个真 curl。
 
-## 第四步：执行 patch
+### 第四步：执行 patch
+
+动手前先确认这张图是「未补」状态：8 KiB 处应该是 `eGON.BT0`（显示成 `...eGON.BT0...`）。如果已经是 `TOC0.GLH` 就跳过这一步，别重复写。
 
 还是同一个窗口，整段复制粘贴：
 
@@ -109,7 +133,7 @@ $fs.Close()
 
 因为改的是普通文件，**不需要管理员权限**，也不用补 512 对齐。
 
-## 第五步：验证
+### 第五步：验证
 
 ```powershell
 $fs  = [IO.File]::Open($img, 'Open', 'Read', 'Read')
