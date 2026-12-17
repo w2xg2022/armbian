@@ -2,6 +2,25 @@
 
 P3 是本仓里唯一需要「二次处理」的机型：固件要先补一段 TOC0 引导再烧卡，否则 Rufus 写好的卡插上去开不了机。
 
+## 一键完成（推荐）
+
+先把下载到的 `.img.gz` 解压成 `.img`（右键 → 7-Zip → 提取到当前位置），然后在这个文件夹里打开 PowerShell，跑两条命令：
+
+```powershell
+curl.exe -L -O https://raw.githubusercontent.com/w2xg2022/armbian/main/docs/toc0/patch-p3-toc0.ps1
+powershell -ExecutionPolicy Bypass -File .\patch-p3-toc0.ps1
+```
+
+脚本按顺序自己做这些事：
+
+1. 找当前目录的 `.img`；找不到就提示去 Releases 下载（只有 `.gz` 时提示先解压），不会瞎猜
+2. 读 8 KiB 处的引导头判断状态：已经是 `TOC0.GLH` 就直接退出，不重复写；是 `eGON.BT0` 才继续；两者都不是则报错停下
+3. 本目录没有 TOC0 文件就自动下载，并校验大小（788,713 B）和 SHA256
+4. 把原引导区备份成 `<固件名>.img.guidebak`，再清空 8 KiB ~ 1 MiB 并写入 TOC0
+5. 读回验证，出现 `TOC0.GLH` 才报成功；失败会自动把备份的引导区写回去
+
+要指定某个 `.img` 或结束时不暂停：`.\patch-p3-toc0.ps1 -Img D:\Temp\xxx.img -NoPause`
+
 ## 为什么要补
 
 全志 H618 的 boot ROM 认两种启动头：
@@ -13,7 +32,9 @@ P3 的芯片是锁了的，卡上是 `eGON.BT0` 时 boot ROM 直接跳过，设�
 
 > 这个 TOC0 blob 对应 **4 GiB LPDDR3** 的 P3（DRAM 参数写在 U-Boot 里）。内存容量不同的板子不能直接用。
 
-## 第一步：下载固件并解压成 .img
+## 手动分步（不想用脚本的话）
+
+### 第一步：下载固件并解压成 .img
 
 从 [Releases](https://github.com/w2xg2022/armbian/releases) 下载文件名含 `painet-p3` 的 `.img.gz`，例如：
 
